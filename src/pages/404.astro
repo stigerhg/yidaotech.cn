@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found (404) | Shining Road Technology"
+  description="The page you are looking for could not be found. Browse our cold mix asphalt, pavement sealcoat, and asphalt additive products instead."
+  noIndex={true}
+>
+  <section class="py-24">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-7xl font-bold text-primary mb-6">404</p>
+      <h1 class="text-3xl font-bold mb-4">Page Not Found</h1>
+      <p class="text-lg text-gray-500 mb-10">
+        The page you are looking for doesn't exist or has been moved.
+        Let's get you back on the road.
+      </p>
+
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="/"
+           class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors font-medium">
+          Back to Home
+        </a>
+        <a href="/products/"
+           class="px-6 py-3 border border-gray-300 rounded-lg hover:border-primary hover:text-primary transition-colors font-medium">
+          Browse Products
+        </a>
+        <a href="/contact/"
+           class="px-6 py-3 border border-gray-300 rounded-lg hover:border-primary hover:text-primary transition-colors font-medium">
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
