@@ -126,7 +126,10 @@
     "contactPerson": "Narahubung",
     "responseTime": "Waktu Respons",
     "responseText": "Kami berupaya merespons dalam 24 jam pada hari kerja (Sen-Jum, UTC+8).",
-    "shipping": "Pengiriman & Logistik"
+    "shipping": "Pengiriman & Logistik",
+    "whatsappCta": "Hubungi lewat WhatsApp",
+    "whatsappHelp": "Pindai kode QR atau ketuk tombol untuk menghubungi Mark Shang.",
+    "whatsappQrAlt": "Kode QR WhatsApp untuk menghubungi Mark Shang"
   },
   "news": {
     "metaTitle": "Berita & Artikel | Shining Road Technology",

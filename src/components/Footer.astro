@@ -1,5 +1,7 @@
 ---
 import { localizedPath, t, type Locale } from '../i18n';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { WHATSAPP_CONTACT_NAME, WHATSAPP_NUMBER_DISPLAY, WHATSAPP_URL } from '../data/contact';
 
 const { lang } = Astro.props as { lang: Locale };
 const currentYear = new Date().getFullYear();
@@ -31,6 +33,12 @@ const copy = t(lang);
           <li>Shenyang, Liaoning, China</li>
           <li>Mark</li>
           <li><a href="mailto:lilei838025@gmail.com" class="hover:text-white transition-colors">lilei838025@gmail.com</a></li>
+          <li>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" class="inline-flex items-start gap-2 hover:text-white transition-colors">
+              <WhatsAppIcon class="mt-0.5 h-4 w-4 shrink-0 text-[#25D366]" />
+              <span>WhatsApp: {WHATSAPP_CONTACT_NAME} · <span dir="ltr">{WHATSAPP_NUMBER_DISPLAY}</span></span>
+            </a>
+          </li>
         </ul>
       </div>
     </div>

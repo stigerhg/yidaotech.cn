@@ -126,7 +126,10 @@
     "contactPerson": "Contact Person",
     "responseTime": "Response Time",
     "responseText": "We aim to respond within 24 hours during business days (Mon-Fri, UTC+8).",
-    "shipping": "Shipping & Logistics"
+    "shipping": "Shipping & Logistics",
+    "whatsappCta": "Chat on WhatsApp",
+    "whatsappHelp": "Scan the QR code or tap the button to chat with Mark Shang.",
+    "whatsappQrAlt": "WhatsApp QR code for Mark Shang"
   },
   "news": {
     "metaTitle": "Pavement Maintenance News | Product Guides | Shining Road Technology",

@@ -126,7 +126,10 @@
     "contactPerson": "الشخص المسؤول",
     "responseTime": "وقت الرد",
     "responseText": "نهدف إلى الرد خلال 24 ساعة في أيام العمل (الاثنين-الجمعة، UTC+8).",
-    "shipping": "الشحن واللوجستيات"
+    "shipping": "الشحن واللوجستيات",
+    "whatsappCta": "تواصل عبر واتساب",
+    "whatsappHelp": "امسح رمز QR أو اضغط الزر للتواصل مع Mark Shang.",
+    "whatsappQrAlt": "رمز QR للتواصل مع Mark Shang عبر واتساب"
   },
   "news": {
     "metaTitle": "الأخبار والمقالات | Shining Road Technology",

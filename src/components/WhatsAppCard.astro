@@ -1,0 +1,54 @@
+---
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { t, type Locale } from '../i18n';
+import {
+  WHATSAPP_CONTACT_NAME,
+  WHATSAPP_NUMBER_DISPLAY,
+  WHATSAPP_QR_PATH,
+  WHATSAPP_URL,
+} from '../data/contact';
+
+interface Props {
+  lang: Locale;
+  class?: string;
+}
+
+const { lang, class: className = '' } = Astro.props;
+const copy = t(lang);
+---
+
+<div class:list={['rounded-2xl border border-green-200 bg-green-50 p-5 sm:p-6', className]}>
+  <div class="flex flex-col items-center gap-5 sm:flex-row">
+    <div class="shrink-0 rounded-xl bg-white p-2 shadow-sm ring-1 ring-gray-900/5">
+      <img
+        src={WHATSAPP_QR_PATH}
+        alt={copy.contact.whatsappQrAlt}
+        width="128"
+        height="128"
+        loading="lazy"
+        decoding="async"
+        class="h-32 w-32"
+      />
+    </div>
+    <div class="text-center sm:text-start">
+      <div class="flex items-center justify-center gap-2 sm:justify-start">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#25D366] text-white">
+          <WhatsAppIcon class="h-4 w-4" />
+        </span>
+        <h3 class="text-lg font-semibold text-gray-900">WhatsApp</h3>
+      </div>
+      <p class="mt-2 font-medium text-gray-900">{WHATSAPP_CONTACT_NAME}</p>
+      <p class="mt-1 text-sm font-medium text-gray-700" dir="ltr">{WHATSAPP_NUMBER_DISPLAY}</p>
+      <a
+        href={WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#128C4A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0b6e39] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+      >
+        <WhatsAppIcon class="h-5 w-5" />
+        {copy.contact.whatsappCta}
+      </a>
+      <p class="mt-3 text-xs leading-relaxed text-gray-600">{copy.contact.whatsappHelp}</p>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLocale, localizedPath, nonDefaultLocales, t } from '../../i18n';
+import WhatsAppCard from '../../components/WhatsAppCard.astro';
 
 export function getStaticPaths() {
   return nonDefaultLocales.map(lang => ({ params: { lang } }));
@@ -60,6 +61,7 @@ const copy = t(lang);
             <div><h3 class="font-medium text-gray-900">{copy.contact.email}</h3><p class="text-gray-600 mt-1"><a href="mailto:lilei838025@gmail.com" class="text-primary hover:underline">lilei838025@gmail.com</a></p></div>
             <div><h3 class="font-medium text-gray-900">{copy.contact.responseTime}</h3><p class="text-gray-600 mt-1">{copy.contact.responseText}</p></div>
           </div>
+          <WhatsAppCard lang={lang} class="mt-8" />
           <div class="mt-8 p-6 bg-gray-50 rounded-xl">
             <h3 class="font-semibold mb-3">{copy.contact.shipping}</h3>
             <ul class="space-y-2 text-sm text-gray-600">

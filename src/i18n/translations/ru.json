@@ -126,7 +126,10 @@
     "contactPerson": "Контактное лицо",
     "responseTime": "Время ответа",
     "responseText": "Мы стараемся отвечать в течение 24 часов в рабочие дни (Пн-Пт, UTC+8).",
-    "shipping": "Доставка и логистика"
+    "shipping": "Доставка и логистика",
+    "whatsappCta": "Написать в WhatsApp",
+    "whatsappHelp": "Отсканируйте QR-код или нажмите кнопку, чтобы связаться с Mark Shang.",
+    "whatsappQrAlt": "QR-код WhatsApp для связи с Mark Shang"
   },
   "news": {
     "metaTitle": "Новости и статьи | Shining Road Technology",

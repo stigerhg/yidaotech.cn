@@ -126,7 +126,10 @@
     "contactPerson": "联系人",
     "responseTime": "回复时间",
     "responseText": "我们力争在工作日（周一至周五，UTC+8）24小时内回复。",
-    "shipping": "发货与物流"
+    "shipping": "发货与物流",
+    "whatsappCta": "通过 WhatsApp 咨询",
+    "whatsappHelp": "扫描二维码，或点击按钮与 Mark Shang 联系。",
+    "whatsappQrAlt": "Mark Shang 的 WhatsApp 二维码"
   },
   "news": {
     "metaTitle": "新闻资讯 | 沈阳熠道科技",
