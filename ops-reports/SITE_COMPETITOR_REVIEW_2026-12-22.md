@@ -115,4 +115,4 @@
 
 ## 发布状态
 
-仅本地修改、构建和验证；尚未推送或部署，线上仍是 `69c7649`。本地已有背景图优化、WhatsApp 联系方式和本次同行参考调整三个待发布提交。
+已推送并部署。2026-12-22 Cloudflare Pages 对提交 `297a4cd` 的检查为 `success`；`yidaotech.xyz` 与 `yidaotech.pages.dev` 均返回 200。线上首页含 `data-whatsapp-float`、`id="mobile-menu"`、哈希 AVIF 与 “Chat on WhatsApp”；中文联系页含 1 个 WhatsApp 卡片、空默认项和 distributor 选项；中文产品页邮件主题已 URL 编码且不再含字面模板。
