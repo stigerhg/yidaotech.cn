@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import HeroBackdrop from '../components/HeroBackdrop.astro';
+import HeroActions from '../components/HeroActions.astro';
 
 const latestNews = (await getCollection('news', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -25,15 +26,7 @@ const latestNews = (await getCollection('news', ({ data }) => !data.draft))
           Focused pavement maintenance materials in three product families: cold mix asphalt, pavement sealcoat,
           and asphalt additives. Serving contractors, distributors, and asphalt plants worldwide.
         </p>
-        <div class="flex flex-wrap gap-4">
-          <a href="/products/" class="inline-flex items-center px-6 py-3 bg-white text-primary font-semibold rounded-lg hover:bg-gray-100 transition-colors">
-            View Products
-            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-          </a>
-          <a href="/contact/" class="inline-flex items-center px-6 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-primary transition-colors">
-            Request Quote
-          </a>
-        </div>
+        <HeroActions lang="en" />
       </div>
     </div>
   </section>
@@ -51,6 +44,9 @@ const latestNews = (await getCollection('news', ({ data }) => !data.draft))
           </div>
           <h3 class="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">Cold Mix Asphalt</h3>
           <p class="text-gray-600 text-sm">Standard all-weather cold patch and capsule pressure-sensitive cold patch for fast pothole and utility cut repair.</p>
+          <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+            Explore products <span aria-hidden="true">&rarr;</span>
+          </span>
         </a>
 
         <a href="/products/category/pavement-sealcoat/" class="group block p-8 bg-white rounded-xl border border-green-200 hover:border-green-400 hover:shadow-lg transition-all">
@@ -59,6 +55,9 @@ const latestNews = (await getCollection('news', ({ data }) => !data.draft))
           </div>
           <h3 class="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">Pavement Sealcoat</h3>
           <p class="text-gray-600 text-sm">Black coal tar and asphalt-emulsion sealcoat plus color anti-skid decorative coating for asphalt and concrete surfaces.</p>
+          <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+            Explore products <span aria-hidden="true">&rarr;</span>
+          </span>
         </a>
 
         <a href="/products/category/asphalt-additives/" class="group block p-8 bg-white rounded-xl border border-purple-200 hover:border-purple-400 hover:shadow-lg transition-all">
@@ -67,6 +66,9 @@ const latestNews = (await getCollection('news', ({ data }) => !data.draft))
           </div>
           <h3 class="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">Asphalt Additives</h3>
           <p class="text-gray-600 text-sm">Cold mix additive, asphalt recycling agent, and warm mix additive for plants, recycling, and lower-temperature paving.</p>
+          <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+            Explore products <span aria-hidden="true">&rarr;</span>
+          </span>
         </a>
       </div>
     </div>

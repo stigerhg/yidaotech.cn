@@ -129,7 +129,9 @@
     "shipping": "Shipping & Logistics",
     "whatsappCta": "Chat on WhatsApp",
     "whatsappHelp": "Scan the QR code or tap the button to chat with Mark Shang.",
-    "whatsappQrAlt": "WhatsApp QR code for Mark Shang"
+    "whatsappQrAlt": "WhatsApp QR code for Mark Shang",
+    "selectOption": "Select an option",
+    "becomeDistributor": "Become a Distributor"
   },
   "news": {
     "metaTitle": "Pavement Maintenance News | Product Guides | Shining Road Technology",

@@ -129,7 +129,9 @@
     "shipping": "发货与物流",
     "whatsappCta": "通过 WhatsApp 咨询",
     "whatsappHelp": "扫描二维码，或点击按钮与 Mark Shang 联系。",
-    "whatsappQrAlt": "Mark Shang 的 WhatsApp 二维码"
+    "whatsappQrAlt": "Mark Shang 的 WhatsApp 二维码",
+    "selectOption": "请选择咨询类型",
+    "becomeDistributor": "成为经销商"
   },
   "news": {
     "metaTitle": "新闻资讯 | 沈阳熠道科技",

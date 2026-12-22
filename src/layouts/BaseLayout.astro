@@ -154,6 +154,12 @@ schemas.push(breadCrumb);
           <a href={localizedPath(lang, '/contact/')} class="px-3 py-2 text-sm font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-md transition-colors">{copy.nav.contact}</a>
         </nav>
         <div class="flex items-center gap-2">
+          <a
+            href={localizedPath(lang, '/contact/')}
+            class="hidden xl:inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 whitespace-nowrap"
+          >
+            {copy.actions.requestQuote}
+          </a>
           <div class="relative">
             <label class="sr-only" for="language-switcher">Language</label>
             <select id="language-switcher" class="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm font-medium text-gray-700 outline-none transition-colors hover:border-primary focus:border-primary" data-language-switcher>
@@ -174,7 +180,14 @@ schemas.push(breadCrumb);
               });
             });
           </script>
-          <button class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100" id="mobile-menu-btn" aria-label="Menu">
+          <button
+            class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100"
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Menu"
+            aria-controls="mobile-menu"
+            aria-expanded="false"
+          >
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
@@ -182,6 +195,31 @@ schemas.push(breadCrumb);
         </div>
       </div>
     </div>
+    <div id="mobile-menu" class="hidden border-t border-gray-100 bg-white shadow-lg md:hidden">
+      <nav class="mx-auto max-w-7xl space-y-1 px-4 py-4 sm:px-6" aria-label="Mobile navigation">
+        <a href={localizedPath(lang, '/')} class="block rounded-lg px-3 py-2.5 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">{copy.nav.home}</a>
+        <a href={localizedPath(lang, '/products/')} class="block rounded-lg px-3 py-2.5 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">{copy.nav.products}</a>
+        <a href={localizedPath(lang, '/case-studies/')} class="block rounded-lg px-3 py-2.5 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">{copy.nav.caseStudies}</a>
+        <a href={localizedPath(lang, '/news/')} class="block rounded-lg px-3 py-2.5 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">{copy.nav.news}</a>
+        <a href={localizedPath(lang, '/about/')} class="block rounded-lg px-3 py-2.5 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">{copy.nav.about}</a>
+        <a href={localizedPath(lang, '/contact/')} class="mt-3 flex items-center justify-center rounded-lg bg-primary px-4 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-primary-dark">
+          {copy.actions.requestQuote}
+        </a>
+      </nav>
+    </div>
+    <script is:inline>
+      (() => {
+        const button = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        if (!button || !menu) return;
+
+        button.addEventListener('click', () => {
+          const isOpen = button.getAttribute('aria-expanded') === 'true';
+          button.setAttribute('aria-expanded', String(!isOpen));
+          menu.classList.toggle('hidden', isOpen);
+        });
+      })();
+    </script>
   </header>
 
   <main class="min-h-screen">
@@ -225,5 +263,17 @@ schemas.push(breadCrumb);
       </div>
     </div>
   </footer>
+
+  <a
+    href={WHATSAPP_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="fixed bottom-5 end-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg ring-2 ring-white transition-transform duration-200 hover:scale-105 hover:bg-[#20bd5a] focus:outline-none focus-visible:ring-4 focus-visible:ring-green-300"
+    aria-label={`${copy.contact.whatsappCta} — ${WHATSAPP_CONTACT_NAME}`}
+    title={`${copy.contact.whatsappCta} — ${WHATSAPP_CONTACT_NAME}`}
+    data-whatsapp-float
+  >
+    <WhatsAppIcon class="h-7 w-7" />
+  </a>
 </body>
 </html>

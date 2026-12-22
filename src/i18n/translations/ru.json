@@ -129,7 +129,9 @@
     "shipping": "Доставка и логистика",
     "whatsappCta": "Написать в WhatsApp",
     "whatsappHelp": "Отсканируйте QR-код или нажмите кнопку, чтобы связаться с Mark Shang.",
-    "whatsappQrAlt": "QR-код WhatsApp для связи с Mark Shang"
+    "whatsappQrAlt": "QR-код WhatsApp для связи с Mark Shang",
+    "selectOption": "Выберите вариант",
+    "becomeDistributor": "Стать дистрибьютором"
   },
   "news": {
     "metaTitle": "Новости и статьи | Shining Road Technology",
