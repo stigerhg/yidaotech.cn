@@ -1,0 +1,44 @@
+---
+const desktopAvif = [
+  '/images/hero/hero-bg-1280.6d83e5ec.avif 1280w',
+  '/images/hero/hero-bg-1600.cac79992.avif 1600w',
+  '/images/hero/hero-bg-2069.fc71372d.avif 2069w',
+].join(', ');
+
+const desktopWebp = [
+  '/images/hero/hero-bg-1280.a8d7a88f.webp 1280w',
+  '/images/hero/hero-bg-1600.0b4607c1.webp 1600w',
+  '/images/hero/hero-bg-2069.8ef02111.webp 2069w',
+].join(', ');
+---
+
+<picture aria-hidden="true" class="pointer-events-none absolute inset-0 -z-20 select-none">
+  <source
+    media="(max-width: 639px) and (orientation: portrait)"
+    type="image/avif"
+    srcset="/images/hero/hero-bg-mobile-800.031c1682.avif"
+  />
+  <source
+    media="(max-width: 639px) and (orientation: portrait)"
+    type="image/webp"
+    srcset="/images/hero/hero-bg-mobile-800.4160085a.webp"
+  />
+  <source type="image/avif" srcset={desktopAvif} sizes="1600px" />
+  <source type="image/webp" srcset={desktopWebp} sizes="1600px" />
+  <img
+    src="/images/hero/hero-bg-2069.4c782c63.jpg"
+    alt=""
+    width="2069"
+    height="760"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="h-full w-full object-cover object-center"
+  />
+</picture>
+
+<div
+  aria-hidden="true"
+  class="pointer-events-none absolute inset-0 -z-10"
+  style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.55));"
+></div>

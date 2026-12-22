@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import HeroBackdrop from '../components/HeroBackdrop.astro';
 
 const latestNews = (await getCollection('news', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -12,8 +13,9 @@ const latestNews = (await getCollection('news', ({ data }) => !data.draft))
   description="Buy cold mix asphalt, black and color pavement sealcoat, cold mix additive, asphalt recycling agent, and warm mix additive from Shining Road Technology."
 >
   <!-- Hero -->
-  <section class="relative text-white" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.55)), url('/images/hero-bg.png') center/cover no-repeat;">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
+  <section class="relative isolate overflow-hidden bg-gray-900 text-white">
+    <HeroBackdrop />
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
       <div class="max-w-3xl">
         <p class="text-green-200 text-sm md:text-base font-medium tracking-wide uppercase mb-4">Shenyang Shining Road Technology Co., Ltd.</p>
         <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6 text-balance">
