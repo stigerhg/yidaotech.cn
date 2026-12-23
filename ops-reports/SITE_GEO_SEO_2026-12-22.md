@@ -106,9 +106,10 @@
 - 旧 URL：65/65 返回单跳 HTTP 301，Location 与预期目标完全一致；65/65 目标页直接 HTTP 200。首轮并发出现 1 个瞬时 200 和 1 个瞬时连接 000，分别单独与带有限重试复测均正常；最终全量结果 65/65 通过。
 - 自定义域名 sitemap 返回 200，105 个 canonical URL，旧 slug 命中 0。
 
-## Cloudflare 托管 robots 的 GEO 注意事项
+## Cloudflare 托管 robots 的 GEO 调整记录
 
 - `yidaotech.pages.dev/robots.txt` 是仓库原文件，仅 `User-agent: * / Allow: / / Sitemap` 共 73 字节。
-- `yidaotech.xyz/robots.txt` 却由 Cloudflare 在边缘追加了约 2.7KB 的 “Cloudflare Managed content”：`Content-Signal: search=yes,ai-train=no,use=reference`，并显式 `Disallow: /` 给 GPTBot、ClaudeBot、Google-Extended、Applebot-Extended、CCBot、Bytespider、GoogleOther 等训练/通用爬虫。
-- 复测：Googlebot 未被禁止；OAI-SearchBot 与 PerplexityBot 未被列出，仍可按 `User-agent: * Allow: /` 抓取。Google 的 Search 与 AI Overviews/AI Mode 使用 Googlebot 及核心搜索索引，不依赖 Google-Extended，因此这项托管设置不等于阻断 Google 搜索或 Google 的生成式搜索。
-- 这是 Cloudflare 账户/域名层配置，不在 Git 仓库，无法通过代码部署或回滚。对是否允许 GPTBot、ClaudeBot 等用于训练或非 Google 生成式搜索，是业务与版权策略决定；若目标是更广泛的多引擎 GEO，需要用户在 Cloudflare 控制台审查 AI Crawl Control / Managed robots.txt 后决定保留或调整，助手不擅自改账户配置。
+- 初始生产验收发现 `yidaotech.xyz/robots.txt` 被 Cloudflare 在边缘追加约 2.7KB “Cloudflare Managed content”：`Content-Signal: search=yes,ai-train=no,use=reference`，并禁止 GPTBot、ClaudeBot、Google-Extended、Applebot-Extended、CCBot、Bytespider、GoogleOther 等；Googlebot、OAI-SearchBot、PerplexityBot 当时未被禁止。
+- 用户随后明确要求调整该设置。2026-12-23 UTC 在 Cloudflare 控制台进入 `yidaotech.xyz → AI Crawl Control → 首选项`，仅关闭 **Enable Bot Preference Sync**；刷新后开关保持 `0`，未改 DNS、SSL、安全、缓存或其他规则。
+- 调整后带防缓存参数回读 `https://yidaotech.xyz/robots.txt`：HTTP 200、73 字节，只含 `User-agent: * / Allow: / / Sitemap: https://yidaotech.xyz/sitemap-index.xml`。Cloudflare Managed content、GPTBot、ClaudeBot、Google-Extended、`search=yes,ai-train=no` 命中均为 0。
+- 因此自定义域名现在允许所有遵守通配规则的搜索与 AI 爬虫抓取，包括 GPTBot、ClaudeBot、Google-Extended、OAI-SearchBot、PerplexityBot；Sitemap 声明保留。此设置是账户层配置，不在 Git 中，日后关闭站点抓取或重新开启偏好同步时需同步复核。
