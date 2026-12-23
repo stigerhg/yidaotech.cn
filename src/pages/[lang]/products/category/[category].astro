@@ -18,11 +18,6 @@ const categoryMap: Record<string, string> = {
   'pavement-sealcoat': 'Pavement Sealcoat',
   'asphalt-additives': 'Asphalt Additives',
 };
-const displayNames: Record<string, string> = {
-  'cold-mix-asphalt': 'Cold Mix Asphalt',
-  'pavement-sealcoat': 'Pavement Sealcoat',
-  'asphalt-additives': 'Asphalt Additives',
-};
 const shortNames: Record<string, string> = {
   'cold-mix-asphalt': 'Cold Mix',
   'pavement-sealcoat': 'Sealcoat',
@@ -45,10 +40,12 @@ const catBorders: Record<string, string> = {
 };
 
 const categoryName = categoryMap[category] || 'Cold Mix Asphalt';
+const categoryIndex = Math.max(0, ['cold-mix-asphalt', 'pavement-sealcoat', 'asphalt-additives'].indexOf(category));
+const [displayName, categoryDescription] = copy.home.solutionCards[categoryIndex];
 const catProducts = (await getCollection('products', ({ data }) => !data.draft))
   .filter(p => p.data.category === categoryName)
   .sort((a, b) => a.data.order - b.data.order);
-const displayName = displayNames[category] || categoryName;
+const localizedProducts = catProducts.map(product => translateProduct(lang, product));
 const shortName = shortNames[category] || 'Products';
 const icon = catIcons[category] || '';
 const color = catColors[category] || 'bg-blue-100 text-blue-600';
@@ -56,8 +53,9 @@ const borderColor = catBorders[category] || 'border-blue-200';
 ---
 
 <BaseLayout
-  title={`${displayName} | Products | Shining Road Technology`}
-  description={`Browse our ${displayName.toLowerCase()} products: ${catProducts.map(p => p.data.title).join(', ')}.`}
+  lang={lang}
+  title={`${displayName} | ${copy.nav.products} | Shining Road Technology`}
+  description={categoryDescription}
   canonicalURL={`https://yidaotech.xyz${localizedPath(lang, `/products/category/${category}/`)}`}
 >
   <section class="py-16">
@@ -77,8 +75,8 @@ const borderColor = catBorders[category] || 'border-blue-200';
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {catProducts.map(product => {
-          const data = translateProduct(lang, product);
+        {catProducts.map((product, index) => {
+          const data = localizedProducts[index];
           return (
           <a href={localizedPath(lang, `/products/${product.slug}/`)} class={`card group border ${borderColor} hover:shadow-lg transition-all rounded-xl overflow-hidden bg-white`}>
             {data.image && (

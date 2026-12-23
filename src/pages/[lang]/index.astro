@@ -16,7 +16,7 @@ const latestNews = (await getCollection('news', ({ data }) => !data.draft))
   .slice(0, 3);
 ---
 
-<BaseLayout lang={lang} title={copy.home.metaTitle} description={copy.home.metaDescription} canonicalURL={`https://yidaotech.xyz${localizedPath(lang, '/')}`}>
+<BaseLayout lang={lang} title={copy.home.metaTitle} description={copy.home.metaDescription} canonicalURL={`https://yidaotech.xyz${localizedPath(lang, '/')}`} includeOrganization>
   <section class="relative isolate overflow-hidden bg-gray-900 text-white">
     <HeroBackdrop />
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">

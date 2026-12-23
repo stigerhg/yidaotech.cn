@@ -28,9 +28,17 @@ const articleSchema = {
   "datePublished": date.toISOString(),
   "dateModified": date.toISOString(),
   "url": url,
+  "mainEntityOfPage": url,
+  "inLanguage": lang,
   ...(image && { "image": absoluteUrl(image) }),
-  "author": { "@type": "Person", "name": "Shining Road Technology" },
-  "publisher": { "@type": "Organization", "name": "Shining Road Technology", "url": "https://yidaotech.xyz" },
+  "author": { "@type": "Organization", "name": "Shining Road Technology" },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://yidaotech.xyz/#organization",
+    "name": "Shining Road Technology",
+    "url": "https://yidaotech.xyz/",
+    "logo": { "@type": "ImageObject", "url": "https://yidaotech.xyz/apple-touch-icon.png" }
+  },
   ...(tags?.length > 0 && { "keywords": tags.join(", ") })
 };
 ---
@@ -43,6 +51,7 @@ const articleSchema = {
   ogImage={image ? absoluteUrl(image) : undefined}
   ogType="article"
   schema={articleSchema}
+  breadcrumbName={title}
 >
   <article class="py-16">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">

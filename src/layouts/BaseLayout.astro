@@ -1,7 +1,7 @@
 ---
 import { defaultLocale, languages, locales, localizedPath, t, unprefixedPath } from '../i18n';
 import type { Locale } from '../i18n';
-import { alternateLinks, breadcrumbSchema, productTitle, productMetaDescription, productImageAlt } from '../utils/seo';
+import { alternateLinks, breadcrumbSchema, organizationGraphSchema, productTitle, productMetaDescription, productImageAlt } from '../utils/seo';
 import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import { WHATSAPP_CONTACT_NAME, WHATSAPP_NUMBER_DISPLAY, WHATSAPP_URL } from '../data/contact';
 import '../styles/global.css';
@@ -15,6 +15,8 @@ export interface Props {
   lang?: Locale;
   schema?: any | any[];
   noIndex?: boolean;
+  breadcrumbName?: string;
+  includeOrganization?: boolean;
   product?: {
     slug: string;
     title: string;
@@ -25,7 +27,19 @@ export interface Props {
   };
 }
 
-const { title, description, canonicalURL, ogImage, ogType, lang: _lang, schema: extraSchema, noIndex, product } = Astro.props;
+const {
+  title,
+  description,
+  canonicalURL,
+  ogImage,
+  ogType,
+  lang: _lang,
+  schema: extraSchema,
+  noIndex,
+  breadcrumbName,
+  includeOrganization,
+  product,
+} = Astro.props;
 const lang = _lang || defaultLocale;
 const copy = t(lang);
 const dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -38,10 +52,10 @@ const currentPath = canonicalURL ? new URL(canonicalURL).pathname : Astro.url.pa
 const hreflangLinks = alternateLinks(currentPath);
 
 // Breadcrumb
-const breadCrumb = breadcrumbSchema(lang, currentPath, product?.title);
+const breadCrumb = breadcrumbSchema(lang, currentPath, breadcrumbName || product?.title);
 
 // Combined schemas
-const schemas = [];
+const schemas: any[] = [];
 if (extraSchema) Array.isArray(extraSchema) ? schemas.push(...extraSchema) : schemas.push(extraSchema);
 
 // Product schema with enhanced data
@@ -55,16 +69,13 @@ if (product) {
     image: product.image ? `https://yidaotech.xyz${product.image}` : undefined,
     url: canonicalURL,
     brand: { '@type': 'Brand', name: 'Shining Road Technology' },
-    manufacturer: { '@type': 'Organization', name: 'Shenyang Shining Road Technology Co., Ltd.' },
-    offers: {
-      '@type': 'Offer',
-      availability: 'https://schema.org/InStock',
-      url: canonicalURL,
-      priceCurrency: 'USD',
-      price: '0',
-      priceSpecification: { '@type': 'UnitPriceSpecification', unitText: 'Contact for pricing' },
-      seller: { '@type': 'Organization', name: 'Shining Road Technology' },
+    manufacturer: {
+      '@type': 'Organization',
+      '@id': 'https://yidaotech.xyz/#organization',
+      name: 'Shenyang Shining Road Technology Co., Ltd.',
+      url: 'https://yidaotech.xyz/',
     },
+    inLanguage: lang,
   };
   if (product.specifications?.length) {
     productSchema.additionalProperty = product.specifications.map((s) => ({
@@ -76,7 +87,9 @@ if (product) {
   schemas.push(productSchema);
 }
 
-schemas.push(breadCrumb);
+const isLocalizedHome = currentPath === localizedPath(lang, '/');
+if (!noIndex && !isLocalizedHome) schemas.push(breadCrumb);
+if (includeOrganization) schemas.unshift(organizationGraphSchema());
 ---
 
 <!DOCTYPE html>
@@ -90,10 +103,10 @@ schemas.push(breadCrumb);
   <meta name="description" content={description} />
   {noIndex && <meta name="robots" content="noindex" />}
   {!noIndex && <meta name="robots" content="index, follow, max-image-preview:large" />}
-  <link rel="canonical" href={canonicalURL || `${'https://yidaotech.xyz'}${Astro.url.pathname}`} />
+  {!noIndex && <link rel="canonical" href={canonicalURL || `${'https://yidaotech.xyz'}${Astro.url.pathname}`} />}
 
   <!-- Hreflang -->
-  {hreflangLinks.map(link => (
+  {!noIndex && hreflangLinks.map(link => (
     <link rel="alternate" hreflang={link.hreflang} href={link.href} />
   ))}
 

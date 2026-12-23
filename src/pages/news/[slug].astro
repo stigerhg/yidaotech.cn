@@ -23,30 +23,25 @@ const articleSchema = {
   "datePublished": date.toISOString(),
   "dateModified": date.toISOString(),
   "url": articleUrl,
+  "mainEntityOfPage": articleUrl,
+  "inLanguage": "en",
   ...(image && { "image": absoluteUrl(image) }),
   "author": {
-    "@type": "Person",
+    "@type": "Organization",
     "name": "Shining Road Technology"
   },
   "publisher": {
     "@type": "Organization",
+    "@id": "https://yidaotech.xyz/#organization",
     "name": "Shining Road Technology",
-    "url": "https://yidaotech.xyz"
+    "url": "https://yidaotech.xyz/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://yidaotech.xyz/apple-touch-icon.png"
+    }
   },
   ...(tags?.length > 0 && { "keywords": tags.join(", ") })
 };
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://yidaotech.xyz/" },
-    { "@type": "ListItem", "position": 2, "name": "News", "item": "https://yidaotech.xyz/news/" },
-    { "@type": "ListItem", "position": 3, "name": title }
-  ]
-};
-
-const schemas = [articleSchema, breadcrumbSchema];
 ---
 
 <BaseLayout 
@@ -55,7 +50,8 @@ const schemas = [articleSchema, breadcrumbSchema];
   canonicalURL={articleUrl}
   ogImage={image ? absoluteUrl(image) : undefined}
   ogType="article"
-  schema={schemas}
+  schema={articleSchema}
+  breadcrumbName={title}
 >
   <article class="py-16">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
