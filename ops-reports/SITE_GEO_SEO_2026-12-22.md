@@ -93,4 +93,22 @@
 
 ## 发布状态
 
-仅本地修改、构建与审计，尚未提交、推送或部署；线上仍是 `b86c39f` 版本。Google 官方不要求 `llms.txt`，本轮没有添加或伪装“快速提升 AI 排名”。
+已推送提交 `52dff95`，Cloudflare Pages 构建 `success`。自定义域名与 `pages.dev` 均返回 200，线上结构化数据、语言标记、404、robots 仓内规则、sitemap 与 65 条重定向已完成生产复验。Google 官方不要求 `llms.txt`，本轮没有添加或伪装“快速提升 AI 排名”。
+
+## 生产验收（2026-12-23 UTC）
+
+- GitHub `Cloudflare Pages` 对 `52dff95` 为 `success`；已知旧的 `Workers Builds: yidaotech` 失败不是线上发布通道。
+- `yidaotech.xyz/` 与 `yidaotech.pages.dev/`：HTTP 200，各为 `Organization + WebSite`、1 个 canonical、6 条 hreflang。
+- 随机不存在路径：真实 404；`robots=noindex`，canonical=0、hreflang=0、JSON-LD=0。
+- 中文标准冷补料页：HTTP 200；`Product + BreadcrumbList` 各一份；Product 无 offers、6 项规格、`inLanguage=zh`；面包屑为中文并指向正确本地化 URL；线上 HTML 含语义规格 `dl/dt/dd`。
+- 阿拉伯语添加剂分类页：HTTP 200；`lang=ar dir=rtl`；本地化标题、描述与三层面包屑正确。
+- 英文冷补 vs 热拌文章：HTTP 200；`Article + BreadcrumbList`；作者 Organization，publisher 指向 `#organization`，`inLanguage=en`。
+- 旧 URL：65/65 返回单跳 HTTP 301，Location 与预期目标完全一致；65/65 目标页直接 HTTP 200。首轮并发出现 1 个瞬时 200 和 1 个瞬时连接 000，分别单独与带有限重试复测均正常；最终全量结果 65/65 通过。
+- 自定义域名 sitemap 返回 200，105 个 canonical URL，旧 slug 命中 0。
+
+## Cloudflare 托管 robots 的 GEO 注意事项
+
+- `yidaotech.pages.dev/robots.txt` 是仓库原文件，仅 `User-agent: * / Allow: / / Sitemap` 共 73 字节。
+- `yidaotech.xyz/robots.txt` 却由 Cloudflare 在边缘追加了约 2.7KB 的 “Cloudflare Managed content”：`Content-Signal: search=yes,ai-train=no,use=reference`，并显式 `Disallow: /` 给 GPTBot、ClaudeBot、Google-Extended、Applebot-Extended、CCBot、Bytespider、GoogleOther 等训练/通用爬虫。
+- 复测：Googlebot 未被禁止；OAI-SearchBot 与 PerplexityBot 未被列出，仍可按 `User-agent: * Allow: /` 抓取。Google 的 Search 与 AI Overviews/AI Mode 使用 Googlebot 及核心搜索索引，不依赖 Google-Extended，因此这项托管设置不等于阻断 Google 搜索或 Google 的生成式搜索。
+- 这是 Cloudflare 账户/域名层配置，不在 Git 仓库，无法通过代码部署或回滚。对是否允许 GPTBot、ClaudeBot 等用于训练或非 Google 生成式搜索，是业务与版权策略决定；若目标是更广泛的多引擎 GEO，需要用户在 Cloudflare 控制台审查 AI Crawl Control / Managed robots.txt 后决定保留或调整，助手不擅自改账户配置。
