@@ -1,91 +1,157 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { localizedPath } from '../../../i18n';
+import {
+  englishCategoryPages,
+  englishCategorySlugs,
+  faqAnswerText,
+  type EnglishCategorySlug,
+} from '../../../data/english-category-content';
+import { categoryProductSchema, faqPageSchema } from '../../../utils/seo';
 
 export async function getStaticPaths() {
-  const categories = ['cold-mix-asphalt', 'pavement-sealcoat', 'asphalt-additives'];
-  return categories.map(cat => ({ params: { category: cat } }));
+  return englishCategorySlugs.map((category) => ({ params: { category } }));
 }
 
 const { category } = Astro.params;
-const categoryMap: Record<string, string> = {
-  'cold-mix-asphalt': 'Cold Mix Asphalt',
-  'pavement-sealcoat': 'Pavement Sealcoat',
-  'asphalt-additives': 'Asphalt Additives',
-};
-const displayNames: Record<string, string> = {
-  'cold-mix-asphalt': 'Cold Mix Asphalt',
-  'pavement-sealcoat': 'Pavement Sealcoat',
-  'asphalt-additives': 'Asphalt Additives',
-};
-const catIcons: Record<string, string> = {
-  'cold-mix-asphalt': 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
-  'pavement-sealcoat': 'M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01',
-  'asphalt-additives': 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
-};
-const catColors: Record<string, string> = {
-  'cold-mix-asphalt': 'bg-amber-100 text-amber-600',
-  'pavement-sealcoat': 'bg-green-100 text-blue-600',
-  'asphalt-additives': 'bg-purple-100 text-purple-600',
-};
-const catBorders: Record<string, string> = {
-  'cold-mix-asphalt': 'border-amber-200',
-  'pavement-sealcoat': 'border-green-200',
-  'asphalt-additives': 'border-purple-200',
-};
+const page = englishCategoryPages[category as EnglishCategorySlug];
+if (!page) throw new Error(`Unknown English product category: ${category}`);
 
-const categoryName = categoryMap[category] || 'Cold Mix Asphalt';
-const allProducts = (await getCollection('products', ({ data }) => !data.draft))
-  .filter(p => p.data.category === categoryName)
+const categoryNames: Record<EnglishCategorySlug, string> = {
+  'cold-mix-asphalt': 'Cold Mix Asphalt',
+  'pavement-sealcoat': 'Pavement Sealcoat',
+  'asphalt-additives': 'Asphalt Additives',
+};
+const categoryName = categoryNames[category as EnglishCategorySlug];
+const categoryUrl = `https://yidaotech.xyz/products/category/${category}/`;
+
+const categoryProducts = (await getCollection('productsEn', ({ data }) => !data.draft))
+  .filter((product) => product.data.category === categoryName)
   .sort((a, b) => a.data.order - b.data.order);
-const displayName = displayNames[category] || categoryName;
-const icon = catIcons[category] || '';
-const color = catColors[category] || 'bg-green-100 text-blue-600';
-const borderColor = catBorders[category] || 'border-green-200';
+
+const productSchema = categoryProductSchema({
+  name: page.h1,
+  description: page.description,
+  category: categoryName,
+  url: categoryUrl,
+});
+const faqSchema = faqPageSchema(
+  page.faqs.map((faq) => ({ question: faq.question, answer: faqAnswerText(faq) })),
+);
 ---
 
 <BaseLayout
-  title={`${displayName} | Products | Shining Road Technology`}
-  description={`Browse our ${displayName.toLowerCase()} products: ${allProducts.map(p => p.data.title).join(', ')}.`}
-  canonicalURL={`https://yidaotech.xyz/products/category/${category}/`}
+  title={page.title}
+  description={page.description}
+  canonicalURL={categoryUrl}
+  schema={[productSchema, faqSchema]}
 >
-  <section class="py-16">
+  <section class="bg-gray-50 py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <a href="/products/" class="text-primary hover:underline text-sm mb-8 inline-block">&larr; All Products</a>
-
-      <div class="flex items-center gap-3 mb-8 pb-4 border-b-2 border-gray-100">
-        <div class={`w-10 h-10 rounded-lg flex items-center justify-center ${color}`}>
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={icon} />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-3xl font-bold text-gray-900">{displayName}</h1>
-          <p class="text-gray-500 text-sm">{allProducts.length} product{allProducts.length !== 1 ? 's' : ''}</p>
-        </div>
+      <div class="max-w-4xl">
+        <p class="text-sm font-semibold uppercase tracking-wide text-primary mb-3">Shining Road Technology</p>
+        <h1 class="text-3xl md:text-5xl font-bold text-gray-900 leading-tight mb-6">{page.h1}</h1>
+        <p class="text-lg md:text-xl text-gray-600 leading-relaxed">{page.intro}</p>
       </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {allProducts.map(product => (
-          <a href={`/products/${product.slug}/`} class={`card group border ${borderColor} hover:shadow-lg transition-all rounded-xl overflow-hidden bg-white`}>
-            {product.data.image && (
-              <div class="product-image-frame">
-                <img src={product.data.image} alt={`${product.data.title} - ${categoryName} by Shining Road Technology`}
-                     class="product-image group-hover:scale-105" loading="lazy" width="800" height="400" />
-              </div>
-            )}
-            <div class="p-6">
-              <span class="text-xs font-medium text-primary bg-green-50 px-2 py-1 rounded-full">
-                {product.data.category}
-              </span>
-              <h3 class="text-lg font-semibold mt-3 mb-2 group-hover:text-primary transition-colors">
-                {product.data.title}
-              </h3>
-              <p class="text-gray-600 text-sm line-clamp-2">{product.data.description}</p>
-            </div>
-          </a>
+      <ul class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+        {page.points.map((point) => (
+          <li class="flex items-start gap-3 rounded-xl bg-white border border-gray-200 p-4 text-gray-700">
+            <svg class="w-5 h-5 text-green-600 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+            </svg>
+            <span>{point}</span>
+          </li>
         ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-8">Products</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {categoryProducts.map((product) => {
+          const card = page.cards[product.id];
+          const title = card?.title ?? product.data.title;
+          const description = card?.description ?? product.data.description;
+          return (
+            <a
+              href={`/products/${product.id}/`}
+              class="card group border border-gray-200 hover:border-primary hover:shadow-lg transition-all rounded-xl overflow-hidden bg-white"
+            >
+              {product.data.image && (
+                <div class="product-image-frame">
+                  <img
+                    src={product.data.image}
+                    alt={`${title} — ${categoryName} by Shining Road Technology`}
+                    class="product-image group-hover:scale-105"
+                    loading="lazy"
+                    width="800"
+                    height="400"
+                  />
+                </div>
+              )}
+              <div class="p-6">
+                <span class="text-xs font-medium text-primary bg-green-50 px-2 py-1 rounded-full">
+                  {categoryName}
+                </span>
+                <h3 class="text-lg font-semibold mt-3 mb-2 group-hover:text-primary transition-colors">{title}</h3>
+                <p class="text-gray-600 text-sm leading-relaxed">{description}</p>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-gray-50" aria-labelledby="category-faq">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 id="category-faq" class="text-2xl md:text-3xl font-bold text-gray-900 mb-8">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        {page.faqs.map((faq) => (
+          <article class="rounded-xl border border-gray-200 bg-white p-6" data-faq-item>
+            <h3 class="text-lg font-semibold text-gray-900 mb-3" data-faq-question>{faq.question}</h3>
+            <p class="text-gray-600 leading-relaxed" data-faq-answer>
+              {faq.answer.map((segment) => (
+                typeof segment === 'string'
+                  ? segment
+                  : <a href={segment.href} class="text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary">{segment.text}</a>
+              ))}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-xl font-semibold text-gray-900 mb-4">Related Products &amp; Guides</h2>
+      <ul class="flex flex-col gap-3 text-primary">
+        {page.relatedLinks.map((link) => (
+          <li>
+            <a href={link.href} class="inline-flex items-center gap-2 hover:underline">
+              <span aria-hidden="true">&rarr;</span>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pb-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-2xl bg-primary text-white p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+          <h2 class="text-2xl font-bold mb-2">Request a Quote</h2>
+          <p class="text-green-100">Tell us the required product, estimated quantity and destination port.</p>
+        </div>
+        <a href="/contact/" class="inline-flex justify-center items-center rounded-lg bg-white px-6 py-3 text-primary font-semibold hover:bg-gray-100 transition-colors">
+          Contact Us
+        </a>
       </div>
     </div>
   </section>

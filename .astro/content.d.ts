@@ -172,6 +172,14 @@ declare module 'astro:content' {
   rendered?: RenderedContent;
   filePath?: string;
 }>;
+"newsEn": Record<string, {
+  id: string;
+  body?: string;
+  collection: "newsEn";
+  data: InferEntrySchema<"newsEn">;
+  rendered?: RenderedContent;
+  filePath?: string;
+}>;
 "products": Record<string, {
   id: string;
   render(): Render[".md"];
@@ -179,6 +187,14 @@ declare module 'astro:content' {
   body: string;
   collection: "products";
   data: InferEntrySchema<"products">;
+  rendered?: RenderedContent;
+  filePath?: string;
+}>;
+"productsEn": Record<string, {
+  id: string;
+  body?: string;
+  collection: "productsEn";
+  data: InferEntrySchema<"productsEn">;
   rendered?: RenderedContent;
   filePath?: string;
 }>;

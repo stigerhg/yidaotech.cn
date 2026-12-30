@@ -1,19 +1,20 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { absoluteUrl, metaDescription } from '../../utils/seo';
 
 export async function getStaticPaths() {
-  const articles = await getCollection('news', ({ data }) => !data.draft);
-  return articles.map(a => ({ params: { slug: a.slug }, props: { article: a } }));
+  const articles = await getCollection('newsEn', ({ data }) => !data.draft);
+  return articles.map(a => ({ params: { slug: a.id }, props: { article: a } }));
 }
 
 const { article } = Astro.props;
 const { title, date, description, image, tags } = article.data;
-const slug = article.slug;
-const { Content } = await article.render();
+const slug = article.id;
+const { Content } = await render(article);
 const articleUrl = `https://yidaotech.xyz/news/${slug}/`;
 const optimizedDescription = metaDescription(description, 'Read the full article from Shining Road Technology.');
+const dateModified = '2026-12-30T00:00:00.000Z';
 
 const articleSchema = {
   "@context": "https://schema.org",
@@ -21,7 +22,7 @@ const articleSchema = {
   "headline": title,
   "description": description,
   "datePublished": date.toISOString(),
-  "dateModified": date.toISOString(),
+  "dateModified": dateModified,
   "url": articleUrl,
   "mainEntityOfPage": articleUrl,
   "inLanguage": "en",

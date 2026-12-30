@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
-const allProducts = (await getCollection('products', ({ data }) => !data.draft))
+const allProducts = (await getCollection('productsEn', ({ data }) => !data.draft))
   .sort((a, b) => a.data.order - b.data.order);
 
 const categoryOrder = ['Cold Mix Asphalt', 'Pavement Sealcoat', 'Asphalt Additives'];
@@ -59,7 +59,7 @@ const catBorders: Record<string, string> = {
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {catProducts.map(product => (
-                  <a href={`/products/${product.slug}/`} class={`card group border ${catBorders[catKey]} hover:shadow-lg transition-all rounded-xl overflow-hidden bg-white`}>
+                  <a href={`/products/${product.id}/`} class={`card group border ${catBorders[catKey]} hover:shadow-lg transition-all rounded-xl overflow-hidden bg-white`}>
                     {product.data.image && (
                       <div class="product-image-frame">
                         <img src={product.data.image} alt={`${product.data.title} - ${catKey} by Shining Road Technology`}

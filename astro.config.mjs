@@ -5,6 +5,33 @@ import sitemap from '@astrojs/sitemap';
 const defaultLocale = 'en';
 const locales = ['en', 'ru', 'ar', 'id', 'zh'];
 const sitemapLocales = Object.fromEntries(locales.map((locale) => [locale, locale]));
+const englishContentLastmod = '2026-12-30';
+const updatedEnglishPaths = [
+  '/',
+  '/about/',
+  '/case-studies/',
+  '/contact/',
+  '/news/',
+  '/news/choosing-crack-sealer-guide/',
+  '/news/cold-mix-vs-hot-mix/',
+  '/news/kenya-plant-delivery/',
+  '/news/preventive-maintenance-economics/',
+  '/news/technology-licensing-launch/',
+  '/products/',
+  '/products/asphalt-recycling-agent/',
+  '/products/black-pavement-sealcoat/',
+  '/products/capsule-pressure-cold-patch/',
+  '/products/cold-mix-additive/',
+  '/products/color-pavement-sealcoat/',
+  '/products/standard-cold-patch/',
+  '/products/warm-mix-additive/',
+  '/products/category/asphalt-additives/',
+  '/products/category/cold-mix-asphalt/',
+  '/products/category/pavement-sealcoat/',
+];
+const updatedEnglishUrls = new Set(
+  updatedEnglishPaths.map((path) => new URL(path, 'https://yidaotech.xyz').href),
+);
 
 function addXDefaultSitemapLink(item) {
   if (!item.links?.length || item.links.some((link) => link.lang === 'x-default')) {
@@ -24,6 +51,13 @@ function addXDefaultSitemapLink(item) {
       },
     ],
   };
+}
+
+function serializeSitemapItem(item) {
+  const withLastmod = updatedEnglishUrls.has(item.url)
+    ? { ...item, lastmod: englishContentLastmod }
+    : item;
+  return addXDefaultSitemapLink(withLastmod);
 }
 
 const productRedirectTargets = {
@@ -59,7 +93,7 @@ export default defineConfig({
       defaultLocale,
       locales: sitemapLocales,
     },
-    serialize: addXDefaultSitemapLink,
+    serialize: serializeSitemapItem,
   })],
   i18n: {
     defaultLocale,

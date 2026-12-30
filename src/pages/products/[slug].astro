@@ -1,17 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { productImageAlt, productMetaDescription, productTitle } from '../../utils/seo';
 
 export async function getStaticPaths() {
-  const products = await getCollection('products', ({ data }) => !data.draft);
-  return products.map(p => ({ params: { slug: p.slug }, props: { product: p } }));
+  const products = await getCollection('productsEn', ({ data }) => !data.draft);
+  return products.map(p => ({ params: { slug: p.id }, props: { product: p } }));
 }
 
 const { product } = Astro.props;
-const { Content } = await product.render();
+const { Content } = await render(product);
 const { title, category, description, image, gallery, features, specifications } = product.data;
-const slug = product.slug;
+const slug = product.id;
 const productUrl = `https://yidaotech.xyz/products/${slug}/`;
 const optimizedDescription = productMetaDescription('en', description);
 const imageAlt = productImageAlt(title, category);
@@ -95,13 +95,13 @@ const imageAlt = productImageAlt(title, category);
     <section class="py-16 bg-gray-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-10">
-          <h2 class="text-2xl md:text-3xl font-bold mb-3">Packing &amp; Shipping</h2>
-          <p class="text-gray-600 max-w-2xl mx-auto">Real product photos — ready to ship to your location</p>
+          <h2 class="text-2xl md:text-3xl font-bold mb-3">Product Photos</h2>
+          <p class="text-gray-600 max-w-2xl mx-auto">Product images from our pavement maintenance materials range</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {gallery.map((img, i) => (
             <div class="group relative bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all">
-              <img src={img} alt={`${title} ${category} packaging and shipping photo ${i + 1}`} class="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+              <img src={img} alt={`${title} ${category} product photo ${i + 1}`} class="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
             </div>
           ))}
         </div>

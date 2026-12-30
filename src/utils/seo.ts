@@ -70,6 +70,47 @@ export function organizationGraphSchema() {
   };
 }
 
+export function categoryProductSchema(product: {
+  name: string;
+  description: string;
+  category: string;
+  url: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    url: product.url,
+    brand: {
+      '@type': 'Brand',
+      name: 'Shining Road Technology',
+    },
+    manufacturer: {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'Shenyang Shining Road Technology Co., Ltd.',
+      url: `${SITE_URL}/`,
+    },
+  };
+}
+
+export function faqPageSchema(faqs: { question: string; answer: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
 export function alternateLinks(pathname: string) {
   const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
   const parts = normalized.split('/').filter(Boolean);
@@ -146,7 +187,7 @@ function truncateDescription(value: string, maxLength = 158) {
   return `${(lastSpace > 120 ? sliced.slice(0, lastSpace) : sliced).trim()}.`;
 }
 
-export function metaDescription(description: string, cta = 'Contact us for specifications, samples, and bulk pricing.') {
+export function metaDescription(description: string, cta = 'Contact us for product details and export pricing.') {
   const trimmed = description.replace(/\s+/g, ' ').trim();
   const withCta = `${trimmed} ${cta}`;
   return truncateDescription(withCta.length <= 160 ? withCta : trimmed);
@@ -154,7 +195,7 @@ export function metaDescription(description: string, cta = 'Contact us for speci
 
 export function productMetaDescription(lang: Locale, description: string) {
   const ctaByLang: Record<Locale, string> = {
-    en: 'Contact us for samples and export pricing.',
+    en: 'Contact us for export pricing.',
     ru: 'Запросите образцы и экспортную цену.',
     ar: 'تواصل معنا للعينات وأسعار التصدير.',
     id: 'Hubungi kami untuk sampel dan harga ekspor.',
