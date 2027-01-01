@@ -70,28 +70,35 @@ export function organizationGraphSchema() {
   };
 }
 
-export function categoryProductSchema(product: {
+export function collectionPageSchema(collection: {
   name: string;
   description: string;
-  category: string;
   url: string;
+  inLanguage: Locale;
+  items: { name: string; url: string }[];
 }) {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: product.description,
-    category: product.category,
-    url: product.url,
-    brand: {
-      '@type': 'Brand',
-      name: 'Shining Road Technology',
+    '@type': 'CollectionPage',
+    name: collection.name,
+    description: collection.description,
+    url: collection.url,
+    inLanguage: collection.inLanguage,
+    isPartOf: {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
     },
-    manufacturer: {
-      '@type': 'Organization',
+    about: {
       '@id': `${SITE_URL}/#organization`,
-      name: 'Shenyang Shining Road Technology Co., Ltd.',
-      url: `${SITE_URL}/`,
+    },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: collection.items.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        url: item.url,
+      })),
     },
   };
 }

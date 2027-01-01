@@ -65,33 +65,38 @@ const breadCrumb = breadcrumbSchema(lang, currentPath, breadcrumbName || product
 const schemas: any[] = [];
 if (extraSchema) Array.isArray(extraSchema) ? schemas.push(...extraSchema) : schemas.push(extraSchema);
 
-// Product schema with enhanced data
+// Product detail pages are B2B inquiry pages without public prices or reviews.
+// Describe the page itself instead of emitting an incomplete Product entity.
 if (product) {
-  const productSchema: any = {
+  const productPageSchema: any = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
+    '@type': 'WebPage',
     name: product.title,
     description: product.description,
-    category: product.category,
-    image: product.image ? `https://yidaotech.xyz${product.image}` : undefined,
     url: canonicalURL,
-    brand: { '@type': 'Brand', name: 'Shining Road Technology' },
-    manufacturer: {
-      '@type': 'Organization',
-      '@id': 'https://yidaotech.xyz/#organization',
-      name: 'Shenyang Shining Road Technology Co., Ltd.',
-      url: 'https://yidaotech.xyz/',
-    },
     inLanguage: lang,
+    ...(product.image ? {
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: `https://yidaotech.xyz${product.image}`,
+      },
+    } : {}),
+    isPartOf: {
+      '@type': 'WebSite',
+      '@id': 'https://yidaotech.xyz/#website',
+    },
+    about: {
+      '@id': 'https://yidaotech.xyz/#organization',
+    },
   };
   if (product.specifications?.length) {
-    productSchema.additionalProperty = product.specifications.map((s) => ({
+    productPageSchema.additionalProperty = product.specifications.map((s) => ({
       '@type': 'PropertyValue',
       name: s.label,
       value: s.value,
     }));
   }
-  schemas.push(productSchema);
+  schemas.push(productPageSchema);
 }
 
 const isLocalizedHome = currentPath === localizedPath(lang, '/');

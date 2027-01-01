@@ -7,7 +7,7 @@ import {
   faqAnswerText,
   type EnglishCategorySlug,
 } from '../../../data/english-category-content';
-import { categoryProductSchema, faqPageSchema } from '../../../utils/seo';
+import { collectionPageSchema, faqPageSchema } from '../../../utils/seo';
 
 export async function getStaticPaths() {
   return englishCategorySlugs.map((category) => ({ params: { category } }));
@@ -29,11 +29,15 @@ const categoryProducts = (await getCollection('productsEn', ({ data }) => !data.
   .filter((product) => product.data.category === categoryName)
   .sort((a, b) => a.data.order - b.data.order);
 
-const productSchema = categoryProductSchema({
-  name: page.h1,
+const collectionSchema = collectionPageSchema({
+  name: page.title,
   description: page.description,
-  category: categoryName,
   url: categoryUrl,
+  inLanguage: 'en',
+  items: categoryProducts.map((product) => ({
+    name: page.cards[product.id]?.title ?? product.data.title,
+    url: `https://yidaotech.xyz/products/${product.id}/`,
+  })),
 });
 const faqSchema = faqPageSchema(
   page.faqs.map((faq) => ({ question: faq.question, answer: faqAnswerText(faq) })),
@@ -44,7 +48,7 @@ const faqSchema = faqPageSchema(
   title={page.title}
   description={page.description}
   canonicalURL={categoryUrl}
-  schema={[productSchema, faqSchema]}
+  schema={[collectionSchema, faqSchema]}
 >
   <section class="bg-gray-50 py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

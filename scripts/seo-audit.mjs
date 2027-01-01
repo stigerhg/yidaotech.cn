@@ -38,6 +38,51 @@ const expectedEnglishPages = {
     h1: 'Asphalt Additives: Cold Mix, Warm Mix & Recycling Agent',
   },
 };
+const expectedCollectionItems = {
+  'products/category/cold-mix-asphalt/index.html': [
+    {
+      name: 'Standard Cold Mix Asphalt',
+      url: 'https://yidaotech.xyz/products/standard-cold-patch/',
+    },
+    {
+      name: 'YD-03 Capsule Pressure-Sensitive Cold Patch',
+      url: 'https://yidaotech.xyz/products/capsule-pressure-cold-patch/',
+    },
+  ],
+  'products/category/pavement-sealcoat/index.html': [
+    {
+      name: 'Black Pavement Sealcoat',
+      url: 'https://yidaotech.xyz/products/black-pavement-sealcoat/',
+    },
+    {
+      name: 'Color Pavement Sealcoat',
+      url: 'https://yidaotech.xyz/products/color-pavement-sealcoat/',
+    },
+  ],
+  'products/category/asphalt-additives/index.html': [
+    {
+      name: 'Cold Mix Additive',
+      url: 'https://yidaotech.xyz/products/cold-mix-additive/',
+    },
+    {
+      name: 'Recycling Agent',
+      url: 'https://yidaotech.xyz/products/asphalt-recycling-agent/',
+    },
+    {
+      name: 'Warm Mix Additive',
+      url: 'https://yidaotech.xyz/products/warm-mix-additive/',
+    },
+  ],
+};
+const forbiddenSchemaKeys = new Set([
+  'offers',
+  'aggregateRating',
+  'review',
+  'reviews',
+  'price',
+  'priceCurrency',
+  'availability',
+]);
 const bannedClaims = [
   ['ASTM claim', /\bASTM\b/i],
   ['AASHTO claim', /\bAASHTO\b/i],
@@ -111,6 +156,17 @@ function schemaNodes(node, type, found = []) {
   return found;
 }
 
+function collectSchemaKeys(node, keys = []) {
+  if (Array.isArray(node)) {
+    node.forEach((item) => collectSchemaKeys(item, keys));
+    return keys;
+  }
+  if (!node || typeof node !== 'object') return keys;
+  keys.push(...Object.keys(node));
+  Object.values(node).forEach((value) => collectSchemaKeys(value, keys));
+  return keys;
+}
+
 const htmlFiles = walk(dist).filter((file) => file.endsWith('.html'));
 const contentPages = htmlFiles.filter((file) => {
   const html = fs.readFileSync(file, 'utf8');
@@ -137,6 +193,9 @@ for (const route of requiredUpdatedRoutes) {
     errors.push(`sitemap lastmod for ${url} is ${sitemapLastmods.get(url) ?? 'missing'}, expected ${expectedLastmod}`);
   }
 }
+
+let productPageCount = 0;
+let collectionPageCount = 0;
 
 for (const file of contentPages) {
   const relative = path.relative(dist, file).split(path.sep).join('/');
@@ -195,17 +254,48 @@ for (const file of contentPages) {
       const parsed = JSON.parse(match[1]);
       parsedSchemas.push(parsed);
       collectSchemaTypes(parsed, types);
+      const forbidden = [...new Set(collectSchemaKeys(parsed))].filter((key) => forbiddenSchemaKeys.has(key));
+      for (const key of forbidden) error(`forbidden commercial schema field present: ${key}`);
     } catch {
       error('invalid JSON-LD block');
     }
   }
+  if (/"@type"\s*:\s*"Product"/.test(html)) error('legacy Product JSON-LD remains');
   const count = (type) => types.filter((value) => value === type).length;
   if (count('BreadcrumbList') > 1) error(`duplicate BreadcrumbList (${count('BreadcrumbList')})`);
   if (!isNoIndex && !isHome && count('BreadcrumbList') !== 1) error('indexable inner page needs one BreadcrumbList');
   if (isHome && (count('Organization') !== 1 || count('WebSite') !== 1)) {
     error('homepage needs one Organization and one WebSite schema');
   }
-  if (isProduct && count('Product') !== 1) error(`product page needs one Product schema, found ${count('Product')}`);
+  if (isProduct) {
+    productPageCount += 1;
+    if (count('Product') !== 0) error(`product page must not emit Product schema, found ${count('Product')}`);
+    if (count('WebPage') !== 1) error(`product page needs one WebPage schema, found ${count('WebPage')}`);
+    const webpage = parsedSchemas.flatMap((schema) => schemaNodes(schema, 'WebPage'))[0];
+    if (!webpage?.name || !webpage?.description || !webpage?.url || !webpage?.inLanguage) {
+      error('product WebPage schema is missing name/description/url/inLanguage');
+    }
+    if (webpage?.inLanguage !== expectedLocale) {
+      error(`product WebPage inLanguage is ${webpage?.inLanguage}, expected ${expectedLocale}`);
+    }
+    if (webpage?.url !== canonicals[0]) error('product WebPage url does not match the canonical URL');
+    if (webpage?.primaryImageOfPage?.['@type'] !== 'ImageObject' || !webpage?.primaryImageOfPage?.url) {
+      error('product WebPage schema is missing primaryImageOfPage');
+    }
+    if (webpage?.isPartOf?.['@type'] !== 'WebSite' || webpage?.isPartOf?.['@id'] !== 'https://yidaotech.xyz/#website') {
+      error('product WebPage schema has an invalid isPartOf reference');
+    }
+    if (webpage?.about?.['@id'] !== 'https://yidaotech.xyz/#organization') {
+      error('product WebPage schema is missing the Organization about reference');
+    }
+    if (!Array.isArray(webpage?.additionalProperty) || webpage.additionalProperty.length === 0
+      || webpage.additionalProperty.some((property) => property?.['@type'] !== 'PropertyValue' || !property.name || !property.value)) {
+      error('product WebPage schema did not preserve valid additionalProperty values');
+    }
+    if (webpage?.brand || webpage?.manufacturer || webpage?.offers || webpage?.review || webpage?.aggregateRating) {
+      error('product WebPage schema retains Product-only commercial fields');
+    }
+  }
   if (isArticle && count('Article') !== 1) error(`article page needs one Article schema, found ${count('Article')}`);
 
   const expectedPage = expectedEnglishPages[relative];
@@ -241,12 +331,45 @@ for (const file of contentPages) {
   const isEnglishCategory = isEnglish
     && /^products\/category\/(?:cold-mix-asphalt|pavement-sealcoat|asphalt-additives)\/index\.html$/.test(relative);
   if (isEnglishCategory) {
-    if (count('Product') !== 1) error(`English category page needs one Product schema, found ${count('Product')}`);
+    collectionPageCount += 1;
+    if (count('Product') !== 0) error(`English category page must not emit Product schema, found ${count('Product')}`);
+    if (count('CollectionPage') !== 1) {
+      error(`English category page needs one CollectionPage schema, found ${count('CollectionPage')}`);
+    }
     if (count('FAQPage') !== 1) error(`English category page needs one FAQPage schema, found ${count('FAQPage')}`);
 
-    const product = parsedSchemas.flatMap((schema) => schemaNodes(schema, 'Product'))[0];
-    if (!product?.name || !product?.description || !product?.category || !product?.url) {
-      error('English category Product schema is missing required content fields');
+    const collection = parsedSchemas.flatMap((schema) => schemaNodes(schema, 'CollectionPage'))[0];
+    const expectedPageData = expectedEnglishPages[relative];
+    if (!collection?.name || !collection?.description || !collection?.url || !collection?.inLanguage) {
+      error('English category CollectionPage schema is missing required page fields');
+    }
+    if (collection?.name !== expectedPageData.title) error('CollectionPage name does not match the page title');
+    if (collection?.description !== expectedPageData.description) {
+      error('CollectionPage description does not match the meta description');
+    }
+    if (collection?.url !== canonicals[0]) error('CollectionPage url does not match the canonical URL');
+    if (collection?.inLanguage !== 'en') error(`CollectionPage inLanguage is ${collection?.inLanguage}, expected en`);
+    if (collection?.isPartOf?.['@type'] !== 'WebSite'
+      || collection?.isPartOf?.['@id'] !== 'https://yidaotech.xyz/#website') {
+      error('CollectionPage schema has an invalid isPartOf reference');
+    }
+    if (collection?.about?.['@id'] !== 'https://yidaotech.xyz/#organization') {
+      error('CollectionPage schema is missing the Organization about reference');
+    }
+    if (collection?.mainEntity?.['@type'] !== 'ItemList' || !Array.isArray(collection?.mainEntity?.itemListElement)) {
+      error('CollectionPage schema is missing mainEntity ItemList');
+    } else {
+      const items = collection.mainEntity.itemListElement;
+      if (items.some((item) => item?.['@type'] !== 'ListItem')) {
+        error('CollectionPage ItemList entries must be ListItem objects only');
+      }
+      if (JSON.stringify(items.map((item) => item.position)) !== JSON.stringify(items.map((_, index) => index + 1))) {
+        error('CollectionPage ListItem positions are not sequential');
+      }
+      const actualItems = items.map((item) => ({ name: item.name, url: item.url }));
+      if (JSON.stringify(actualItems) !== JSON.stringify(expectedCollectionItems[relative])) {
+        error('CollectionPage ItemList names/urls do not match the visible product cards');
+      }
     }
     const faq = parsedSchemas.flatMap((schema) => schemaNodes(schema, 'FAQPage'))[0];
     const visibleQuestions = [...html.matchAll(/<h3[^>]*data-faq-question[^>]*>([\s\S]*?)<\/h3>/g)]
@@ -291,6 +414,9 @@ for (const file of contentPages) {
   }
 }
 
+if (productPageCount !== 35) errors.push(`expected 35 localized product WebPage schemas, found ${productPageCount}`);
+if (collectionPageCount !== 3) errors.push(`expected 3 English CollectionPage schemas, found ${collectionPageCount}`);
+
 const redirectFile = path.join(dist, '_redirects');
 if (!fs.existsSync(redirectFile)) {
   errors.push('dist/_redirects is missing');
@@ -322,6 +448,7 @@ for (const warning of warnings) {
 }
 
 console.log(`SEO/GEO audit: ${contentPages.length} content pages, ${sitemapUrls.size} sitemap URLs`);
+console.log(`Structured data: ${productPageCount} localized product pages use WebPage; ${collectionPageCount} English categories use CollectionPage + ItemList; Product/offers/review/aggregateRating = 0`);
 console.log(`JSON-LD, FAQ parity, claim removal, internal links, canonical, hreflang, sitemap and redirect checks: ${errors.length ? 'FAILED' : 'passed'}`);
 if (warningCounts.size) console.log(`Content-length warnings: ${[...warningCounts].map(([key, value]) => `${key}=${value}`).join(', ')}`);
 if (errors.length) {
